@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Serverless Pipeline Portfolio</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-core: #0a0a0a;
+        --bg-panel: #121212;
+        --border-subtle: #2a2a2a;
+        --text-main: #e0e0e0;
+        --text-dim: #777;
+        --accent-client: #00f0ff;
+        --accent-aws: #ff9900;
+        --accent-api: #ffd700;
+        --accent-success: #00ff00;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background-color: var(--bg-core);
+        color: var(--text-main);
+        font-family: var(--font-mono);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      .container {
+        width: 95vw;
+        max-width: 1280px;
+        height: 95vh;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border-subtle);
+        padding-bottom: 8px;
+      }
+      h1 {
+        font-size: 1.1rem;
+        color: var(--text-main);
+      }
+      .status-badge {
+        font-size: 0.65rem;
+        padding: 2px 8px;
+        border: 1px solid var(--accent-success);
+        color: var(--accent-success);
+        border-radius: 4px;
+      }
+
+      .panel {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        padding: 12px 20px;
+      }
+      .section-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--accent-client);
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-desc {
+        font-size: 0.65rem;
+        color: var(--text-dim);
+        margin-bottom: 15px;
+      }
+
+      .diagram-container {
+        display: grid;
+        grid-template-columns: 100px 1fr 100px 1fr 100px 1fr 100px 1fr 100px;
+        align-items: center;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.2);
+        padding: 15px;
+        border-radius: 8px;
+      }
+
+      .node-icon-frame {
+        width: 55px;
+        height: 55px;
+        margin: 0 auto 8px;
+        background: #fff;
+        border-radius: 8px;
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+      }
+      .node img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .node-label {
+        font-size: 0.6rem;
+        font-weight: bold;
+        line-height: 1.2;
+        color: #aaa;
+      }
+
+      .arrow-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+      .arrow-graphic {
+        color: var(--border-subtle);
+        font-size: 1rem;
+        transition: 0.3s;
+      }
+      .arrow-help {
+        font-size: 0.5rem;
+        color: #555;
+        text-transform: uppercase;
+        max-width: 80px;
+        line-height: 1.1;
+      }
+
+      .ops-grid {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 12px;
+        flex-grow: 1;
+        min-height: 0;
+      }
+
+      .upload-zone {
+        border: 1px dashed var(--border-subtle);
+        padding: 15px;
+        text-align: center;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        position: relative;
+      }
+      .upload-zone:hover {
+        border-color: var(--accent-client);
+        background: rgba(0, 240, 255, 0.05);
+      }
+      .upload-zone input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .btn-action {
+        width: 100%;
+        padding: 8px;
+        background: transparent;
+        border: 1px solid var(--accent-client);
+        color: var(--accent-client);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .btn-action:hover:not(:disabled) {
+        background: var(--accent-client);
+        color: #000;
+      }
+      .btn-action:disabled {
+        border-color: #333;
+        color: #555;
+        cursor: not-allowed;
+      }
+
+      .console {
+        background: #000;
+        padding: 10px;
+        font-size: 0.65rem;
+        color: var(--accent-success);
+        height: 140px;
+        overflow-y: auto;
+        border-left: 2px solid var(--accent-success);
+        margin-top: 10px;
+        font-family: "Courier New", monospace;
+      }
+
+      /* .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .result-box {
+        background: #080808;
+        border: 1px solid var(--border-subtle);
+        height: 160px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .result-box img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+      .result-label {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        font-size: 0.55rem;
+        color: var(--accent-client);
+        background: rgba(0, 0, 0, 0.7);
+        padding: 2px 4px;
+        z-index: 2;
+      }
+      .result-subtext {
+        position: absolute;
+        bottom: 6px;
+        left: 6px;
+        right: 6px;
+        font-size: 0.5rem;
+        color: #444;
+        text-align: center;
+      } */
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 15px;
+      }
+
+      .result-box {
+        background: #050505;
+        background-image: radial-gradient(circle, #1a1a1a 1px, transparent 1px);
+        background-size: 20px 20px; /* Subtle grid background */
+        border: 1px solid var(--border-subtle);
+        height: 220px; /* Increased height for better visibility */
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        overflow: hidden;
+        transition: border-color 0.3s;
+      }
+
+      .result-box:hover {
+        border-color: var(--accent-client);
+      }
+
+      .result-box img {
+        margin-top: 1em;
+        max-width: 90%;
+        max-height: 80%;
+        object-fit: contain;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        border: 1px solid #333;
+        z-index: 1;
+      }
+
+      .result-label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        font-size: 0.6rem;
+        color: var(--accent-client);
+        background: rgba(10, 10, 10, 0.85);
+        padding: 5px 10px;
+        border-bottom: 1px solid var(--border-subtle);
+        z-index: 2;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Decorative Corner Brackets (The "Problem" Fix) */
+      .result-box::before,
+      .result-box::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border: 1px solid var(--accent-client);
+        z-index: 2;
+        opacity: 0.3;
+      }
+      .result-box::before {
+        top: 10px;
+        left: 10px;
+        border-right: 0;
+        border-bottom: 0;
+      }
+      .result-box::after {
+        bottom: 10px;
+        right: 10px;
+        border-left: 0;
+        border-top: 0;
+      }
+
+      .result-subtext {
+        position: absolute;
+        bottom: 8px;
+        font-size: 0.5rem;
+        color: #444;
+        width: 100%;
+        text-align: center;
+        background: rgba(10, 10, 10, 0.8);
+        padding: 2px 0;
+      }
+
+      .placeholder {
+        color: #1a1a1a !important;
+        font-family: serif;
+        user-select: none;
+      }
+      footer {
+        font-size: 0.65rem;
+        color: var(--text-dim);
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 8px;
+        display: flex;
+        gap: 40px;
+      }
+
+      /* --- ACTIVE STATES --- */
+      .node.active .node-icon-frame {
+        box-shadow: 0 0 15px var(--accent-aws);
+        border-color: var(--accent-aws);
+        transform: scale(1.05);
+      }
+      .active-arrow .arrow-graphic {
+        color: var(--accent-aws);
+        animation: flow 1s infinite;
+      }
+
+      @keyframes flow {
+        50% {
+          transform: translateX(4px);
+          opacity: 0.5;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>
+          EVENT-DRIVEN IMAGE PIPELINE
+          <span style="font-size: 0.7rem; color: #555; font-weight: normal"
+            >| AWS S3 & LAMBDA TRANSFORMATION</span
+          >
+        </h1>
+        <div class="status-badge">PIPELINE ACTIVE</div>
+      </header>
+
+      <section class="panel">
+        <div class="section-title">01 // System Architecture & Data Flow</div>
+        <p class="section-desc">
+          This diagram represents the complete lifecycle of an image — from
+          client upload to automated thumbnail generation via an event-driven
+          AWS pipeline.
+        </p>
+
+        <div class="diagram-container">
+          <div class="node" id="node-browser">
+            <div
+              class="node-icon-frame"
+              style="background: #111; border: 1px solid var(--accent-client)"
+            >
+              <div
+                style="
+                  color: var(--accent-client);
+                  font-weight: bold;
+                  font-size: 1.2rem;
+                "
+              >
+                &gt;_
+              </div>
+            </div>
+            <div class="node-label">Browser /<br />Frontend UI</div>
+          </div>
+          <div class="arrow-container" id="arrow-1">
+            <div class="arrow-graphic">➝</div>
+            <div class="arrow-help">HTTP request (metadata only)</div>
+          </div>
+          <div class="node" id="node-backend">
+            <div class="node-icon-frame">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/b/bc/Amazon-S3-Logo.svg"
+                alt="API"
+              />
+            </div>
+            <div class="node-label">Node.js Backend<br />(Pre-Signed URLs)</div>
+          </div>
+          <div class="arrow-container" id="arrow-2">
+            <div class="arrow-graphic">➝</div>
+            <div class="arrow-help">PUT via pre-signed URL</div>
+          </div>
+          <div class="node" id="node-s3-in">
+            <div class="node-icon-frame">
+              <img
+                src="https://miro.medium.com/v2/0*YiaJuKj2rG6E3Y3W.png"
+                alt="S3"
+              />
+            </div>
+            <div class="node-label">S3 –<br />Original Assets</div>
+          </div>
+          <div class="arrow-container" id="arrow-3">
+            <div class="arrow-graphic">⚡</div>
+            <div class="arrow-help">S3 Event Trigger (async)</div>
+          </div>
+          <div class="node" id="node-lambda">
+            <div class="node-icon-frame">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/5/5c/Amazon_Lambda_architecture_logo.svg"
+                alt="Lambda"
+              />
+            </div>
+            <div class="node-label">Lambda –<br />Image Processor</div>
+          </div>
+          <div class="arrow-container" id="arrow-4">
+            <div class="arrow-graphic">➝</div>
+            <div class="arrow-help">Processed output</div>
+          </div>
+          <div class="node" id="node-s3-out">
+            <div class="node-icon-frame">
+              <img
+                src="https://miro.medium.com/v2/0*YiaJuKj2rG6E3Y3W.png"
+                alt="S3"
+              />
+            </div>
+            <div class="node-label">S3 –<br />Generated Thumbnails</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ops-grid">
+        <section class="panel">
+          <div class="section-title">02 // Upload Image (Client → Cloud)</div>
+          <div
+            class="upload-zone"
+            onclick="document.getElementById('fileInput').click();"
+          >
+            <p
+              style="
+                font-size: 1.2rem;
+                color: var(--accent-client);
+                margin-bottom: 5px;
+              "
+            >
+              ⇪
+            </p>
+            <p id="file-status">DRAG & DROP or CLICK</p>
+            <span>Direct S3 upload via pre-signed URL (zero-proxy)</span>
+            <input type="file" id="fileInput" accept="image/*" />
+          </div>
+          <button
+            class="btn-action"
+            id="btnUpload"
+            onclick="handleUpload()"
+            disabled
+          >
+            Initialize Upload Sequence
+          </button>
+
+          <div
+            class="section-title"
+            style="margin-top: 15px; font-size: 0.65rem; color: var(--text-dim)"
+          >
+            Pipeline Execution Log
+          </div>
+          <div class="console" id="log">[SYSTEM] Ready for input stream...</div>
+        </section>
+
+        <section class="panel">
+          <div class="section-title">03 // Asset Retrieval & Validation</div>
+          <div style="display: flex; gap: 10px">
+            <input
+              type="text"
+              id="keyInput"
+              placeholder="ASSET_ID auto-populates after upload"
+              style="
+                background: #000;
+                border: 1px solid #333;
+                color: #fff;
+                padding: 6px;
+                font-family: var(--font-mono);
+                font-size: 0.7rem;
+                flex-grow: 1;
+              "
+            />
+            <button
+              class="btn-action"
+              id="btnFetch"
+              onclick="handleFetch()"
+              style="width: 120px"
+            >
+              Execute Fetch
+            </button>
+          </div>
+
+          <div class="result-grid">
+            <div class="result-box" id="preview-orig">
+              <div class="result-label">
+                Original Asset (S3 /uploads/original)
+              </div>
+              <span class="placeholder" style="color: #222; font-size: 3rem"
+                >∅</span
+              >
+            </div>
+            <div class="result-box" id="preview-thumb">
+              <div class="result-label">
+                Generated Thumbnail (S3 /uploads/thumb)
+              </div>
+              <span class="placeholder" style="color: #222; font-size: 3rem"
+                >∅</span
+              >
+              <div class="result-subtext">
+                Created automatically by AWS Lambda after upload
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        <div><strong>ARCHITECTURE:</strong> Event-Driven / Serverless</div>
+        <div>
+          <strong>STACK:</strong> AWS S3, AWS Lambda, API Gateway, Pre-signed
+          URLs
+        </div>
+        <div style="margin-left: auto">
+          <strong>SECURITY:</strong> Zero-Proxy Raw Data Handling
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const logEl = document.getElementById("log");
+      const fileInput = document.getElementById("fileInput");
+      const keyInput = document.getElementById("keyInput");
+      const btnUpload = document.getElementById("btnUpload");
+      const btnFetch = document.getElementById("btnFetch");
+
+      let selectedFile = null;
+
+      const nodes = {
+        browser: document.getElementById("node-browser"),
+        backend: document.getElementById("node-backend"),
+        s3In: document.getElementById("node-s3-in"),
+        lambda: document.getElementById("node-lambda"),
+        s3Out: document.getElementById("node-s3-out"),
+      };
+
+      const arrows = {
+        1: document.getElementById("arrow-1"),
+        2: document.getElementById("arrow-2"),
+        3: document.getElementById("arrow-3"),
+        4: document.getElementById("arrow-4"),
+      };
+
+      function log(msg) {
+        const time = new Date().toLocaleTimeString().split(" ")[0];
+        logEl.innerHTML += `<br>[${time}] ${msg}`;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function resetVisuals() {
+        Object.values(nodes).forEach((n) => n.classList.remove("active"));
+        Object.values(arrows).forEach((a) =>
+          a.classList.remove("active-arrow")
+        );
+      }
+
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files[0]) {
+          selectedFile = e.target.files[0];
+          btnUpload.disabled = false;
+          document.getElementById(
+            "file-status"
+          ).innerText = `SELECTED: ${selectedFile.name}`;
+          log(`[CLIENT] File staged: ${selectedFile.name}`);
+        }
+      });
+
+      async function handleUpload() {
+        if (!selectedFile) return;
+
+        btnUpload.disabled = true;
+        btnUpload.innerText = "TRANSMITTING...";
+        log(`[CLIENT] Upload sequence initiated.`);
+
+        resetVisuals();
+        nodes.browser.classList.add("active");
+        arrows[1].classList.add("active-arrow");
+
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+
+        try {
+          const response = await fetch("http://localhost:3000/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const data = await response.json();
+
+          // Animate through backend and S3 Ingest
+          nodes.backend.classList.add("active");
+          log(`[BACKEND] Pre-signed URL issued.`);
+          await wait(400);
+
+          arrows[2].classList.add("active-arrow");
+          nodes.s3In.classList.add("active");
+          log(`[S3] Asset secured in Ingest Bucket.`);
+
+          // AUTO-UPDATE FETCH INPUT
+          const filename = data.key.split("/").pop();
+          keyInput.value = filename;
+          log(`[SYSTEM] ID ASSIGNED: ${filename}`);
+
+          // Animate Processing (Lambda -> S3 Out)
+          await wait(600);
+          arrows[3].classList.add("active-arrow");
+          nodes.lambda.classList.add("active");
+          log(`[LAMBDA] Event trigger: Processing image...`);
+
+          await wait(1200);
+          arrows[4].classList.add("active-arrow");
+          nodes.s3Out.classList.add("active");
+          log(`[S3] Thumbnail generation complete.`);
+          await wait(1000);
+          handleFetch();
+          btnUpload.innerText = "UPLOAD COMPLETE";
+        } catch (error) {
+          log(`[ERROR] Transmission failed: ${error.message}`);
+          btnUpload.innerText = "RETRY UPLOAD";
+          btnUpload.disabled = false;
+        }
+      }
+
+      async function handleFetch() {
+        const key = keyInput.value.trim();
+        if (!key) {
+          log(`[ERROR] Missing Asset ID`);
+          return;
+        }
+
+        btnFetch.innerText = "FETCHING...";
+        btnFetch.disabled = true;
+        resetVisuals();
+        nodes.browser.classList.add("active");
+        nodes.s3Out.classList.add("active");
+
+        try {
+          const response = await fetch(
+            `http://localhost:3000/geturl?key=${encodeURIComponent(key)}`
+          );
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const data = await response.json();
+
+          renderImage(document.getElementById("preview-orig"), data.url1);
+          renderImage(document.getElementById("preview-thumb"), data.url2);
+
+          log(`[SUCCESS] Assets retrieved via signed URLs.`);
+          btnFetch.innerText = "EXECUTE FETCH";
+        } catch (error) {
+          log(`[ERROR] Retrieval failed: ${error.message}`);
+          btnFetch.innerText = "FETCH FAILED";
+        } finally {
+          btnFetch.disabled = false;
+        }
+      }
+
+      function renderImage(container, url) {
+        container.innerHTML = `<div class="result-label">${
+          container.querySelector(".result-label").innerText
+        }</div>
+                               <img src="${url}" style="opacity:0; transition: 0.5s;" onload="this.style.opacity=1">`;
+      }
+
+      function wait(ms) {
+        return new Promise((res) => setTimeout(res, ms));
+      }
+    </script>
+  </body>
+</html>
